@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#081426" />
+    <title>Nexus Soul-Link · 对话式 Agent Demo</title>
+    <meta
+      name="description"
+      content="Nexus Soul-Link：对话式情绪与状态理解 Agent Demo。世界模型显性化，非医疗问诊。"
+    />
+    <link rel="preload" as="image" href="assets/logo.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="soul-link">
+    <a class="skip" href="#main">跳到主要内容</a>
+
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <div class="brand" aria-label="Nexus Soul-Link">
+          <img class="brand__logo" src="assets/logo.png" alt="DABANC 公司 Logo" />
+          <div class="brand__text">
+            <div class="brand__name">Nexus</div>
+            <div class="brand__product">Soul-Link</div>
+          </div>
+          <span class="brand__badge" title="对话式 Agent">Agent</span>
+        </div>
+
+        <div class="topbar__actions">
+          <a class="btn btn--ghost" href="../index.html">返回主站</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="sl-main">
+      <div class="container">
+        <div class="sl-head">
+          <h1 class="sl-title">对话式 Agent · 状态理解与情绪调理</h1>
+          <p class="sl-sub">
+            Demo / Mock：对话窗口极简，世界模型显性化，但不打断对话体验。
+          </p>
+        </div>
+
+        <div class="sl-layout">
+          <aside class="sl-panel" aria-label="当前状态模型（World Model View）">
+            <div class="sl-panel__head">
+              <h2 class="sl-panel__title">当前状态模型（World Model View）</h2>
+              <span class="sl-panel__hint">世界模型状态 ≠ 对话内容</span>
+            </div>
+
+            <div class="sl-card">
+              <div class="sl-card__title">情绪 / 生理变量</div>
+              <div class="sl-metric">
+                <div class="sl-metric__row">
+                  <span>阴阳平衡</span>
+                  <strong id="slYinYang">偏阳</strong>
+                </div>
+                <div class="sl-metric__row">
+                  <span>气血流动</span>
+                  <strong id="slQiFlow">稍滞</strong>
+                </div>
+                <div class="sl-metric__row">
+                  <span>情绪张力</span>
+                  <strong id="slEmotion">72%</strong>
+                </div>
+                <div class="sl-bar">
+                  <div class="sl-bar__fill" id="slEmotionBar" style="width:72%"></div>
+                </div>
+                <div class="sl-metric__row">
+                  <span>心火指数</span>
+                  <strong id="slHeartFire">中高</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="sl-card">
+              <div class="sl-card__title">状态来源解释</div>
+              <ul class="sl-list" id="slExplain">
+                <li>语气节奏偏快</li>
+                <li>高频使用“攰 / 唔够”</li>
+                <li>情绪词与疲劳词同时出现</li>
+              </ul>
+            </div>
+
+            <div class="sl-card">
+              <div class="sl-card__title">干预模拟</div>
+              <div class="sl-actions">
+                <button class="chip" data-sim="soothe">情绪安抚</button>
+                <button class="chip" data-sim="diet">饮食调整</button>
+                <button class="chip" data-sim="sleep">作息建议</button>
+              </div>
+              <div class="sl-sim" id="slSimStatus">等待模拟指令…</div>
+              <div class="sl-trend" aria-hidden="true">
+                <span class="sl-trend__line" id="slTrendLine"></span>
+              </div>
+            </div>
+
+            <div class="sl-card">
+              <div class="sl-card__title">世界模型接口（开发留位）</div>
+              <div class="sl-code">
+                POST /api/world-model/update
+                <span>version: v0</span>
+              </div>
+              <div class="sl-muted">用于对接更复杂的 World Models / 情绪计算引擎。</div>
+            </div>
+
+            <div class="sl-card">
+              <div class="sl-card__title">Web3 数据主权</div>
+              <div class="sl-muted">
+                🔐 你的对话与状态模型由你持有。所有记录可封装为 DID 数据资产，仅在你授权下使用。
+              </div>
+            </div>
+
+            <div class="sl-card sl-card--settings">
+              <div class="sl-card__title">开源大模型 API 配置</div>
+              <label class="field">
+                <span class="field__label">API Base URL（OpenRouter / Together 等）</span>
+                <input class="input" id="slApiBase" type="text" />
+              </label>
+              <label class="field">
+                <span class="field__label">模型名称</span>
+                <input class="input" id="slModel" type="text" />
+              </label>
+              <label class="field">
+                <span class="field__label">API Key（仅保存在本地浏览器）</span>
+                <input class="input" id="slApiKey" type="password" autocomplete="off" />
+              </label>
+              <button class="btn btn--small" id="slSaveConfig" type="button">保存配置</button>
+              <button class="btn btn--ghost btn--small" id="slOAuthConnect" type="button">
+                使用 OpenRouter 一键登录（PKCE）
+              </button>
+              <div class="sl-muted" id="slOAuthHint">
+                需要在 http://localhost 打开页面；将自动换取用户可控 API Key。
+              </div>
+              <div class="sl-muted" id="slConfigStatus">未连接</div>
+            </div>
+          </aside>
+
+          <section class="sl-chat" aria-label="对话式 Agent">
+            <div class="sl-chat__head">
+              <div>
+                <div class="sl-chat__title">Nexus Soul-Link</div>
+                <div class="sl-chat__meta">温和、专业、克制 · 状态理解而非诊断</div>
+              </div>
+              <span class="sl-pill">Demo</span>
+            </div>
+
+            <div class="sl-thread" id="slThread" role="log" aria-live="polite"></div>
+
+            <div class="sl-composer">
+              <button class="sl-icon" id="slUploadFood" type="button" title="上传饮食图片（示例）">📷</button>
+              <button class="sl-icon" id="slUploadAudio" type="button" title="情绪语音（仅 UI）">🎧</button>
+              <input id="slImageInput" type="file" accept="image/*" hidden />
+              <textarea
+                class="input sl-input"
+                id="slInput"
+                rows="2"
+                placeholder="试着描述你的当前状态（支持粤语口语）…"
+              ></textarea>
+              <button class="btn" id="slSend" type="button">发送</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="sl-disclaimer">
+          Nexus Soul-Link 为研究与概念验证用途，不构成任何医疗诊断或治疗建议。
+        </div>
+      </div>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+
+    <script src="soul-link.js"></script>
+  </body>
+</html>
+
